@@ -1,0 +1,9 @@
+{
+  "name": "CALUNI BOT",
+  "short_name": "CALUNI BOT",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#100b18",
+  "theme_color": "#130d20",
+  "description": "Recordatorios y copia rápida para tu LIVE."
+}

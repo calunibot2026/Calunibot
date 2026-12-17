@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#130d20">
+<link rel="manifest" href="manifest.webmanifest">
+<title>CALUNI BOT</title>
+<style>
+:root{color-scheme:dark;--bg:#100b18;--panel:#21162e;--purple:#c084fc;--light:#f3e8ff}
+*{box-sizing:border-box}body{margin:0;min-height:100vh;background:radial-gradient(circle at top,#302044,var(--bg) 58%);color:var(--light);font-family:system-ui, sans-serif;display:grid;place-items:center;padding:22px}
+main{width:min(100%,430px);background:#171020;border:1px solid #51366c;border-radius:24px;padding:25px;box-shadow:0 18px 60px #0008}
+h1{text-align:center;color:var(--purple);letter-spacing:3px;margin:4px 0 0;font-size:2rem}
+.sub{text-align:center;color:#bda7d2;font-size:.78rem;letter-spacing:2px;margin:4px 0 24px}
+label{display:block;font-size:.9rem;color:#d8c5e9;margin:15px 0 8px}
+textarea,input{width:100%;background:#251a32;border:1px solid #5b4171;border-radius:12px;color:white;padding:13px;font:inherit}
+textarea{min-height:76px;resize:vertical}
+button{width:100%;border:0;border-radius:13px;padding:14px;font-weight:700;font-size:1rem;margin-top:12px;background:var(--purple);color:#1b1025}
+button.secondary{background:#352544;color:#f3e8ff;border:1px solid #684a82}
+.timer{text-align:center;font-size:2.6rem;font-weight:800;color:var(--purple);font-variant-numeric:tabular-nums;margin:15px 0 2px}
+.note{font-size:.8rem;color:#bda7d2;line-height:1.45;margin-top:18px}
+.status{text-align:center;color:#d8c5e9;min-height:1.4em;font-size:.9rem}
+a{color:#e9d5ff}
+</style>
+</head>
+<body>
+<main>
+  <h1>CALUNI BOT</h1>
+  <div class="sub">TU COMPAÑERO DE LIVE 💜</div>
+  <label for="msg">Mensaje</label>
+  <textarea id="msg">#CALUNI #DYLAN #FLOR #CAMI</textarea>
+  <button id="copy">COPIAR MENSAJE</button>
+  <button class="secondary" id="open">ABRIR LIVE DE YOUTUBE</button>
+  <label for="mins">Recordatorio cada (minutos)</label>
+  <input id="mins" type="number" min="1" max="180" value="5">
+  <div class="timer" id="timer">05:00</div>
+  <div class="status" id="status">Recordatorio detenido</div>
+  <button id="start">INICIAR RECORDATORIO</button>
+  <button class="secondary" id="stop">DETENER</button>
+  <p class="note">Este prototipo copia el mensaje y te recuerda cuándo volver al chat. No publica mensajes automáticamente. Dejá esta página abierta para que el temporizador funcione; Android puede pausarlo si ahorra batería.</p>
+</main>
+<script>
+const live='https://www.youtube.com/live/yGBD1HUNEGQ?si=iVycNXDUAjDq3F8F';
+const msg=document.querySelector('#msg'), timer=document.querySelector('#timer'), status=document.querySelector('#status');
+let interval=null, remaining=300;
+function show(){let m=Math.floor(remaining/60),s=remaining%60;timer.textContent=String(m).padStart(2,'0')+':'+String(s).padStart(2,'0')}
+document.querySelector('#copy').onclick=async()=>{try{await navigator.clipboard.writeText(msg.value);status.textContent='¡Mensaje copiado! Pegalo en el chat.'}catch(e){msg.select();status.textContent='Seleccioná y copiá el mensaje.'}};
+document.querySelector('#open').onclick=()=>window.open(live,'_blank','noopener');
+document.querySelector('#start').onclick=()=>{clearInterval(interval);let n=Math.max(1,Math.min(180,Number(document.querySelector('#mins').value)||5));remaining=n*60;show();status.textContent='Recordatorio activo';interval=setInterval(()=>{remaining--;show();if(remaining<=0){clearInterval(interval);interval=null;status.textContent='¡Ya pasaron '+n+' minutos!';if('Notification'in window&&Notification.permission==='granted')new Notification('CALUNI BOT',{body:'¡Hora de volver al LIVE!'});else alert('¡CALUNI BOT! Ya pasaron '+n+' minutos.');}},1000);if('Notification'in window&&Notification.permission==='default')Notification.requestPermission()};
+document.querySelector('#stop').onclick=()=>{clearInterval(interval);interval=null;status.textContent='Recordatorio detenido';remaining=Math.max(1,Number(document.querySelector('#mins').value)||5)*60;show()};
+show();
+if('serviceWorker'in navigator && location.protocol.startsWith('http')) navigator.serviceWorker.register('./sw.js').catch(()=>{});
+</script>
+</body>
+</html>

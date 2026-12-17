@@ -1,0 +1,10 @@
+CALUNI BOT - archivos de la aplicación
+
+Incluye:
+- index.html: la aplicación.
+- manifest.webmanifest y sw.js: soporte de instalación tipo PWA.
+
+IMPORTANTE:
+Para que Chrome permita instalarla como aplicación, estos archivos deben estar publicados en un sitio HTTPS. Abrir index.html como archivo local sirve para probar la interfaz, pero normalmente no permite instalar una PWA completa.
+
+La app copia el texto y muestra recordatorios. No envía mensajes automáticamente a YouTube.
